@@ -1,4 +1,9 @@
-"""Modelli delle schede nutrizionali, dei giorni, dei pasti e delle righe pivot.
+"""
+FitRecipe — Modelli delle schede nutrizionali, dei giorni, dei pasti e delle righe pivot.
+
+Autore: Anis Ravera
+Data: 19/12/2026
+Versione: 1.0.7
 
 Gerarchia del dominio:
     NutritionPlan (scheda)
@@ -130,6 +135,7 @@ class Meal(db.Model):
     items = db.relationship(
         "MealFood",
         back_populates="meal",
+        order_by="MealFood.order_index, MealFood.id",
         cascade="all, delete-orphan",
     )
 
@@ -162,9 +168,9 @@ class Meal(db.Model):
 class MealFood(db.Model):
     """Tabella pivot tra Meal e Food con quantità e unità ('g' o 'pz').
 
-    La quantità viene sempre salvata nel formato scelto dall'utente; la
-    conversione in grammi avviene tramite ``effective_grams`` quando serve
-    calcolare i macro.
+    La quantità viene salvata nel formato scelto dall'utente; la conversione
+    in grammi avviene tramite ``effective_grams`` quando servono i macro.
+    ``order_index`` definisce l'ordine di visualizzazione nel pasto.
     """
 
     __tablename__ = "meal_foods"
@@ -174,6 +180,7 @@ class MealFood(db.Model):
     food_id = db.Column(db.Integer, db.ForeignKey("foods.id"), nullable=False)
     quantity = db.Column(db.Float, nullable=False)
     unit_type = db.Column(db.String(10), nullable=False, default="g")  # "g" oppure "pz"
+    order_index = db.Column(db.Integer, nullable=False, default=0)
 
     # Coerenza dei dati anche per inserimenti diretti nel database.
     __table_args__ = (
@@ -227,4 +234,5 @@ class MealFood(db.Model):
             "unit_type": self.unit_type,
             "effective_grams": round(self.effective_grams, 1),
             "macros": self.macros,
+            "order_index": self.order_index,
         }

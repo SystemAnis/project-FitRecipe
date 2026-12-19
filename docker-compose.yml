@@ -1,11 +1,19 @@
+# FitRecipe — Avvio del backend Flask.
+#
+# Autore: Anis Ravera
+# Data: 19/12/2026
+# Versione: 1.0.7
+
 services:
   api:
     build: .
     ports:
-    - "5000:5000"
+      - "5000:5000"
     environment:
+      # Database SQLite salvato nel volume persistente ./data.
       - SQLITE_DB_PATH=/app/data/fitrecipe.db
     volumes:
+      # Persistenza del database e delle immagini caricate.
       - ./data:/app/data
       - ./static/uploads/foods:/app/static/uploads/foods
     restart: unless-stopped

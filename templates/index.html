@@ -1,17 +1,21 @@
 <!DOCTYPE html>
 <!--
   FitRecipe — Template principale della dashboard.
-  Contiene: navbar, panoramica schede, workspace giorni/pasti,
+  Autore: Anis Ravera
+  Data: 19/12/2026
+  Versione: 1.0.7
+
+  Struttura: navbar, panoramica schede, workspace giorni/pasti,
   sidebar alimenti, modali di creazione e toast di notifica.
 -->
 <html lang="it">
 <head>
   <!-- Meta e configurazione della pagina -->
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FitRecipe • Diario & Schede Nutrizionali</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>FitRecipe • Diario &amp; Schede Nutrizionali</title>
   <script>
-    // Applica subito il tema salvato prima del rendering per evitare flash luminosi
+    // Applica subito il tema salvato prima del rendering per evitare flash luminosi.
     (function () {
       const savedTheme = localStorage.getItem("fitrecipe-theme") || "light";
       document.documentElement.setAttribute("data-theme", savedTheme);
@@ -21,7 +25,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
 </head>
 <body>
-  <!-- NAVBAR SUPERIORE -->
+  <!-- Barra superiore: logo, tema, pulsante alimenti e profilo -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand" id="brandHomeBtn" title="Torna alla panoramica schede">
@@ -35,7 +39,7 @@
       </div>
 
       <div class="topbar-actions">
-        <!-- Switch Chiaro / Scuro con 1 click -->
+        <!-- Interruttore tema chiaro/scuro -->
         <button type="button" class="icon-btn theme-toggle" id="themeToggleBtn" title="Cambia tema Chiaro/Scuro" aria-label="Cambia tema">
           <svg id="iconSun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
@@ -46,8 +50,14 @@
           <span class="theme-label" id="themeLabel">Tema Scuro</span>
         </button>
 
-        <!-- Pulsante Alimenti (in alto a destra come da mockup) -->
-        <button type="button" class="foods-nav-btn" id="toggleFoodsSidebarBtn">
+        <!-- Apre il pannello alimenti su mobile -->
+        <button
+          type="button"
+          class="foods-nav-btn"
+          id="toggleFoodsSidebarBtn"
+          aria-controls="foodsSidebar"
+          aria-expanded="false"
+        >
           <span>Alimenti</span>
           <span class="badge-count" id="foodsCountBadge">0</span>
         </button>
@@ -60,11 +70,11 @@
     </div>
   </header>
 
-  <!-- LAYOUT PRINCIPALE: WORKSPACE A SINISTRA + CATALOGO ALIMENTI A DESTRA -->
+  <!-- Layout principale: workspace a sinistra e catalogo alimenti a destra -->
   <main class="app-layout">
-    <!-- COLONNA SINISTRA: SCHEDE NUTRIZIONALI & DIARIO -->
+    <!-- Colonna sinistra: schede nutrizionali e diario -->
     <section class="workspace-column">
-      <!-- VISTA 1: PANORAMICA DELLE MAX 4 SCHEDE (TENDINE CHIUSE) -->
+      <!-- Vista 1: panoramica delle schede (massimo 4) -->
       <div id="plansOverviewView">
         <div class="section-header">
           <div>
@@ -76,22 +86,21 @@
 
         <div id="plansAccordionList" class="plans-list"></div>
 
-        <!-- Form rapido creazione nuova scheda (visibile solo se < 4) -->
+        <!-- Form rapido per creare una nuova scheda (nascosto al limite di 4) -->
         <form id="createPlanForm" class="create-plan-bar">
           <input
             type="text"
             id="newPlanNameInput"
             placeholder="Nome nuova scheda (es. Massa Pulita, Definizione, Settimana Tipo)..."
-            maxlength="80"
+            maxlength="100"
             required
           />
           <button type="submit" class="btn-primary">+ Crea Scheda</button>
         </form>
       </div>
 
-      <!-- VISTA 2: AMBIENTE ISOLATO DELLA SINGOLA SCHEDA APERTA -->
+      <!-- Vista 2: scheda aperta con giorni, riepilogo e pasti -->
       <div id="activePlanView" class="hidden">
-        <!-- Intestazione scheda aperta con freccia verso l'alto per chiudere -->
         <div class="active-plan-header">
           <div class="active-plan-info">
             <span class="active-plan-tag">SCHEDA ATTIVA</span>
@@ -110,13 +119,13 @@
           </button>
         </div>
 
-        <!-- TAB ORIZZONTALI DEI GIORNI -->
+        <!-- Tab orizzontali dei giorni -->
         <div class="days-bar">
           <div id="dayTabsContainer" class="day-tabs"></div>
           <button type="button" id="addDayBtn" class="add-day-btn">+ Aggiungi Giorno</button>
         </div>
 
-        <!-- BARRA RIEPILOGO MACRO DEL GIORNO SELEZIONATO -->
+        <!-- Riepilogo dei macro del giorno selezionato -->
         <div id="daySummaryBar" class="day-summary-bar hidden">
           <div class="summary-left">
             <span class="summary-dot"></span>
@@ -130,17 +139,17 @@
           </div>
         </div>
 
-        <!-- CONTENITORE PASTI STILE APP NOTE -->
+        <!-- Contenitore dei pasti del giorno -->
         <div id="mealsContainer" class="meals-container"></div>
 
-        <!-- AGGIUNGI NUOVO PASTO AL GIORNO -->
+        <!-- Form e scorciatoie per aggiungere un pasto -->
         <div id="addMealBox" class="add-meal-box hidden">
           <form id="addMealForm" class="add-meal-form">
             <input
               type="text"
               id="newMealNameInput"
               placeholder="Nome pasto (es. Colazione, Spuntino, Pre-nanna)..."
-              maxlength="60"
+              maxlength="80"
               required
             />
             <button type="submit" class="btn-primary">+ Aggiungi Pasto</button>
@@ -158,7 +167,8 @@
       </div>
     </section>
 
-    <!-- COLONNA DESTRA: DATABASE PERSONALE ALIMENTI -->
+    <!-- Colonna destra: catalogo alimenti (drawer su mobile) -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
     <aside class="foods-sidebar" id="foodsSidebar">
       <div class="sidebar-header">
         <h2>ALIMENTI</h2>
@@ -177,18 +187,25 @@
     </aside>
   </main>
 
-  <!-- MODALE 1: CREA NUOVO ALIMENTO PERSONALIZZATO -->
+  <!-- Modale: crea o modifica un alimento personalizzato -->
   <div id="createFoodModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
-        <h3>Nuovo Alimento Personalizzato</h3>
+        <h3 id="foodModalTitle">Nuovo Alimento Personalizzato</h3>
         <button type="button" class="icon-btn-sm" data-close-modal="createFoodModal">✕</button>
       </div>
 
       <form id="createFoodForm" class="modal-form" enctype="multipart/form-data">
         <div class="form-group">
           <label for="foodNameInput">Nome alimento *</label>
-          <input type="text" id="foodNameInput" name="name" placeholder="Es. Gallette di Mais, Albume d'uovo..." required />
+          <input
+            type="text"
+            id="foodNameInput"
+            name="name"
+            placeholder="Es. Gallette di Mais, Albume d'uovo..."
+            maxlength="120"
+            required
+          />
         </div>
 
         <!-- Macronutrienti obbligatori per 100 grammi -->
@@ -226,17 +243,21 @@
           <div id="imagePreviewBox" class="image-preview hidden">
             <img id="imagePreviewImg" src="" alt="Anteprima alimento" />
           </div>
+          <label id="removeImageWrapper" class="checkbox-row hidden">
+            <input type="checkbox" id="removeFoodImageCheckbox" name="remove_image" value="1" />
+            <span>Rimuovi la foto attuale</span>
+          </label>
         </div>
 
         <div class="modal-footer">
           <button type="button" class="btn-secondary" data-close-modal="createFoodModal">Annulla</button>
-          <button type="submit" class="btn-primary">Salva nel Database</button>
+          <button type="submit" class="btn-primary" id="foodModalSubmitBtn">Salva nel Database</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODALE 2: AGGIUNGI ALIMENTO A UN PASTO -->
+  <!-- Modale: aggiungi un alimento a un pasto -->
   <div id="addFoodToMealModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-header">
@@ -247,7 +268,18 @@
       <form id="addFoodToMealForm" class="modal-form">
         <input type="hidden" id="targetMealIdInput" />
 
-        <!-- Scelta dell'alimento e della quantità da aggiungere al pasto -->
+        <!-- Ricerca rapida nel catalogo alimenti -->
+        <div class="form-group">
+          <label for="modalFoodSearchInput">Ricerca rapida alimento</label>
+          <input
+            type="search"
+            id="modalFoodSearchInput"
+            placeholder="Scrivi per filtrare (es. pollo, uova, avena)..."
+            autocomplete="off"
+          />
+          <span id="modalFoodMatchCount" class="modal-search-count"></span>
+        </div>
+
         <div class="form-group">
           <label for="selectFoodDropdown">Scegli dal tuo catalogo alimenti *</label>
           <select id="selectFoodDropdown" required></select>
@@ -278,7 +310,7 @@
     </div>
   </div>
 
-  <!-- TOAST DI NOTIFICA -->
+  <!-- Toast di notifica -->
   <div id="toastNotification" class="toast hidden" role="status"></div>
 
   <!-- Script frontend: stato, chiamate API e interazioni della dashboard -->

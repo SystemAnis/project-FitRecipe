@@ -1,19 +1,28 @@
-/* =========================================================
-   FITRECIPE — FOGLIO DI STILE PRINCIPALE
-   Tema "carta calda" con varianti chiara e scura.
-   Sezioni principali:
-   1. Variabili tema
-   2. Reset e tipografia
-   3. Topbar
-   4. Layout, schede, giorni e pasti
-   5. Sidebar alimenti
-   6. Form, modali e toast
-   7. Responsive
-   ========================================================= */
+/*
+  FitRecipe — Foglio di stile principale.
+
+  Autore: Anis Ravera
+  Data: 19/12/2026
+  Versione: 1.0.7
+
+  Sezioni:
+    1. Variabili tema chiaro/scuro
+    2. Reset e tipografia
+    3. Topbar
+    4. Layout principale e panoramica schede
+    5. Scheda aperta, giorni e riepilogo macro
+    6. Pasti, alimenti e modifica inline
+    7. Sidebar alimenti e drawer mobile
+    8. Form, bottoni, modali e toast
+    9. Utility
+   10. Regole responsive
+*/
 
 /* =========================================================
-   VARIABILI TEMA CHIARO (Default: Carta calda & Verde Salvia)
+   1. VARIABILI TEMA
    ========================================================= */
+
+/* Tema chiaro predefinito: carta calda e verde salvia. */
 :root {
   --bg-page: #f5f2eb;
   --bg-surface: #fcfbf8;
@@ -40,9 +49,7 @@
   --radius-lg: 16px;
 }
 
-/* =========================================================
-   VARIABILI TEMA SCURO (Antracite opaco & Verde Lime)
-   ========================================================= */
+/* Tema scuro: antracite opaco e verde lime. */
 [data-theme="dark"] {
   --bg-page: #121412;
   --bg-surface: #181b18;
@@ -68,8 +75,9 @@
 }
 
 /* =========================================================
-   RESET & TIPOGRAFIA
+   2. RESET E TIPOGRAFIA
    ========================================================= */
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -84,14 +92,10 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Utility: nascosto anche quando altre regole impostano un display. */
-.hidden {
-  display: none !important;
-}
-
 /* =========================================================
-   TOPBAR
+   3. TOPBAR
    ========================================================= */
+
 .topbar {
   position: sticky;
   top: 0;
@@ -214,8 +218,9 @@ body {
 }
 
 /* =========================================================
-   GRID PRINCIPALE (WORKSPACE + SIDEBAR ALIMENTI)
+   4. LAYOUT PRINCIPALE E PANORAMICA SCHEDE
    ========================================================= */
+
 .app-layout {
   max-width: 1380px;
   margin: 0 auto;
@@ -232,6 +237,7 @@ body {
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   box-shadow: var(--shadow-sm);
+  min-width: 0;
   min-height: calc(100vh - 110px);
 }
 
@@ -265,9 +271,6 @@ body {
   white-space: nowrap;
 }
 
-/* =========================================================
-   VISTA 1: ELENCO COMPATTO DELLE 4 SCHEDE (TENDINE CHIUSE)
-   ========================================================= */
 .plans-list {
   display: flex;
   flex-direction: column;
@@ -343,8 +346,9 @@ body {
 }
 
 /* =========================================================
-   VISTA 2: SCHEDA APERTA ISOLATA (DIARIO STILE APP NOTE)
+   5. SCHEDA APERTA, GIORNI E RIEPILOGO MACRO
    ========================================================= */
+
 .active-plan-header {
   display: flex;
   justify-content: space-between;
@@ -392,7 +396,6 @@ body {
   background: var(--bg-subtle);
 }
 
-/* Tab Giorni */
 .days-bar {
   display: flex;
   align-items: center;
@@ -429,12 +432,14 @@ body {
   border-color: var(--accent);
 }
 
+.day-tab .day-tab-action,
 .day-tab .delete-day-x {
   font-size: 0.8rem;
-  opacity: 0.75;
+  opacity: 0.78;
   padding: 0 2px;
 }
 
+.day-tab .day-tab-action:hover,
 .day-tab .delete-day-x:hover {
   opacity: 1;
 }
@@ -455,7 +460,6 @@ body {
   color: var(--accent);
 }
 
-/* Barra riepilogo macro del giorno */
 .day-summary-bar {
   display: flex;
   align-items: center;
@@ -502,7 +506,10 @@ body {
   border: 1px solid var(--border);
 }
 
-/* Card Pasti (Stile blocco note) */
+/* =========================================================
+   6. PASTI, ALIMENTI E MODIFICA INLINE
+   ========================================================= */
+
 .meals-container {
   display: flex;
   flex-direction: column;
@@ -556,6 +563,12 @@ body {
   color: var(--accent);
 }
 
+.meal-order-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+}
+
 .meal-items-list {
   list-style: none;
   display: flex;
@@ -602,6 +615,54 @@ body {
   font-size: 0.8rem;
 }
 
+.meal-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  flex-shrink: 0;
+}
+
+/* Modifica inline di quantità e unità di una riga pasto. */
+.inline-edit-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+.inline-food-name {
+  font-weight: 600;
+  margin-right: 0.15rem;
+}
+
+.inline-edit-form input.inline-qty-input {
+  width: 82px;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.86rem;
+}
+
+.inline-edit-form select.inline-unit-select {
+  width: 72px;
+  padding: 0.35rem 0.4rem;
+  font-size: 0.86rem;
+}
+
+.inline-save-btn {
+  padding: 0.3rem 0.6rem;
+  border-radius: 7px;
+  border: none;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.inline-save-btn:hover {
+  background: var(--accent-hover);
+}
+
 .meal-footer-actions {
   display: flex;
   align-items: center;
@@ -625,7 +686,6 @@ body {
   background: var(--accent-soft);
 }
 
-/* Aggiungi Pasto */
 .add-meal-box {
   margin-top: 1.25rem;
   padding: 1rem;
@@ -669,8 +729,9 @@ body {
 }
 
 /* =========================================================
-   SIDEBAR DESTRA: ALIMENTI
+   7. SIDEBAR ALIMENTI E DRAWER MOBILE
    ========================================================= */
+
 .foods-sidebar {
   position: sticky;
   top: 76px;
@@ -746,6 +807,13 @@ body {
   text-overflow: ellipsis;
 }
 
+.food-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex-shrink: 0;
+}
+
 .food-card-kcal {
   font-size: 0.8rem;
   color: var(--text-secondary);
@@ -768,9 +836,24 @@ body {
   font-weight: 600;
 }
 
+/* Overlay scuro mostrato su mobile quando il drawer è aperto. */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+/* Blocca lo scroll della pagina mentre il drawer mobile è aperto. */
+body.drawer-open {
+  overflow: hidden;
+}
+
 /* =========================================================
-   CONTROLLI FORM, BOTTONI E MODALI
+   8. FORM, BOTTONI, MODALI E TOAST
    ========================================================= */
+
 input[type="text"],
 input[type="number"],
 input[type="search"],
@@ -805,6 +888,15 @@ select:focus {
 
 .btn-primary:hover {
   background: var(--accent-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary:disabled:hover {
+  background: var(--accent);
 }
 
 .btn-primary.full-width {
@@ -842,7 +934,16 @@ select:focus {
   color: var(--danger);
 }
 
-/* Modali */
+.icon-btn-sm:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.icon-btn-sm:disabled:hover {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -857,6 +958,9 @@ select:focus {
 .modal-card {
   width: 100%;
   max-width: 480px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -915,6 +1019,11 @@ select:focus {
   font-weight: 600;
 }
 
+.modal-search-count {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
 .image-preview img {
   margin-top: 0.5rem;
   width: 72px;
@@ -924,6 +1033,21 @@ select:focus {
   border: 1px solid var(--border);
 }
 
+.checkbox-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: auto;
+  accent-color: var(--accent);
+}
+
 .modal-footer {
   display: flex;
   justify-content: flex-end;
@@ -931,7 +1055,6 @@ select:focus {
   margin-top: 0.5rem;
 }
 
-/* Toast */
 .toast {
   position: fixed;
   bottom: 1.25rem;
@@ -951,6 +1074,15 @@ select:focus {
   color: #ffffff;
 }
 
+/* =========================================================
+   9. UTILITY
+   ========================================================= */
+
+/* Nasconde un elemento anche quando altre regole impostano un display. */
+.hidden {
+  display: none !important;
+}
+
 /* Stato vuoto riutilizzabile per liste e pannelli senza contenuti. */
 .empty-state {
   text-align: center;
@@ -965,12 +1097,20 @@ select:focus {
 }
 
 /* =========================================================
-   RESPONSIVE (MOBILE / TABLET)
+   10. REGOLE RESPONSIVE
    ========================================================= */
+
+/* Tablet e telefono: layout a colonna singola e drawer alimenti. */
 @media (max-width: 960px) {
   .app-layout {
     grid-template-columns: 1fr;
-    padding: 1rem;
+    padding: 0.9rem;
+    gap: 1rem;
+  }
+
+  .workspace-column {
+    padding: 1.1rem;
+    min-height: calc(100dvh - 86px);
   }
 
   .user-name,
@@ -982,21 +1122,223 @@ select:focus {
     display: inline-flex;
   }
 
-  /* Su tablet/mobile la sidebar diventa un pannello a scomparsa. */
+  /* Evita lo zoom automatico su iOS quando si tocca un campo di testo. */
+  input[type="text"],
+  input[type="number"],
+  input[type="search"],
+  select {
+    font-size: 16px;
+  }
+
+  /* Pannello Alimenti come drawer scorrevole. */
   .foods-sidebar {
     position: fixed;
     top: 0;
     right: 0;
     bottom: 0;
-    width: min(380px, 92vw);
-    max-height: 100vh;
+    width: min(400px, 94vw);
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 1.15rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
     z-index: 45;
-    border-radius: 0;
+    border-radius: 16px 0 0 16px;
     transform: translateX(100%);
     transition: transform 0.22s ease;
   }
 
   .foods-sidebar.open {
     transform: translateX(0);
+  }
+
+  .foods-catalog-list {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Tab dei giorni scorrevoli in orizzontale. */
+  .days-bar {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .day-tabs {
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .day-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .add-day-btn {
+    align-self: flex-start;
+  }
+}
+
+/* Telefono: spaziature compatte, target touch e riepilogo su 3 colonne. */
+@media (max-width: 600px) {
+  .topbar-inner {
+    padding: 0.7rem 0.85rem;
+    gap: 0.5rem;
+  }
+
+  .brand-name {
+    font-size: 1.08rem;
+  }
+
+  .topbar-actions {
+    gap: 0.45rem;
+  }
+
+  .icon-btn {
+    padding: 0.45rem 0.6rem;
+  }
+
+  .foods-nav-btn {
+    padding: 0.45rem 0.75rem;
+    font-size: 0.84rem;
+  }
+
+  .user-pill {
+    display: none;
+  }
+
+  .workspace-column {
+    padding: 0.9rem;
+    border-radius: 14px;
+  }
+
+  .section-header {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .plan-accordion-card {
+    padding: 0.95rem 1rem;
+    gap: 0.6rem;
+  }
+
+  .create-plan-bar,
+  .add-meal-form {
+    flex-direction: column;
+  }
+
+  .active-plan-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .collapse-plan-btn {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .day-summary-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+    padding: 0.8rem 0.9rem;
+  }
+
+  .summary-macros {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+  }
+
+  .macro-chip {
+    text-align: center;
+    padding: 0.3rem 0.35rem;
+    font-size: 0.75rem;
+  }
+
+  .macro-chip strong {
+    display: block;
+    font-size: 0.82rem;
+  }
+
+  /* Pasti e righe alimento con pulsanti comodi da toccare. */
+  .meal-card {
+    padding: 0.95rem;
+  }
+
+  .meal-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+  }
+
+  .meal-badges {
+    justify-content: space-between;
+  }
+
+  .meal-macro-pill {
+    width: 100%;
+    text-align: center;
+    font-size: 0.78rem;
+  }
+
+  .meal-item-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    padding: 0.55rem;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+  }
+
+  .meal-item-row:last-child {
+    border-bottom: none;
+  }
+
+  .meal-item-actions {
+    justify-content: flex-end;
+    gap: 0.3rem;
+  }
+
+  .icon-btn-sm {
+    min-width: 34px;
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .food-card {
+    padding: 0.75rem;
+  }
+
+  .food-card-actions {
+    flex-direction: row;
+    gap: 0.25rem;
+  }
+
+  .modal-card {
+    padding: 1.05rem;
+  }
+
+  .form-row-3 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .form-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .toast {
+    left: 1rem;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    text-align: center;
   }
 }

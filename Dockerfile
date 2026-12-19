@@ -1,18 +1,24 @@
-# Usa un'immagine ufficiale di Python basata su Linux Debian minimale
+# FitRecipe — Immagine Docker del backend Flask.
+#
+# Autore: Anis Ravera
+# Data: 19/12/2026
+# Versione: 1.0.7
+
+# Immagine ufficiale Python 3.11 su Debian minimale.
 FROM python:3.11-slim
 
-# Imposta la cartella principale di lavoro dentro il container
+# Cartella di lavoro all'interno del container.
 WORKDIR /app
 
-# Copia il file delle dipendenze e le installa senza mantenere cache inutili
+# Installa le dipendenze Python senza salvare la cache di pip.
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copia tutto il resto del codice della cartella corrente dentro il container
+# Copia il codice del progetto nel container.
 COPY . .
 
-# Espone la porta 5000 su cui ascolta il server Flask
+# Porta esposta dal server Flask.
 EXPOSE 5000
 
-# Comando di avvio per eseguire l'applicazione Flask accessibile dall'esterno
+# Avvia l'applicazione tramite la factory create_app.
 CMD ["flask", "--app", "main:create_app", "run", "--host=0.0.0.0", "--port=5000"]

@@ -1,3 +1,9 @@
+# FitRecipe — File esclusi dal contesto di build Docker.
+#
+# Autore: Anis Ravera
+# Data: 19/12/2026
+# Versione: 1.0.7
+
 docs/
 data/
 __pycache__/
