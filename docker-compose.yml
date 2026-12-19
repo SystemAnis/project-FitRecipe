@@ -1,42 +1,11 @@
-# DOcker Compose che contiene una config multicontainer, una per PostgreSQL e 
-# una per l'API Flask
-
 services:
-  # Database PostreSQL
-  db:
-    image: postgres:15-alpine
-    container_name: fit-postgres
-    environment:
-      POSTGRES_USER: admin
-      POSTGRES_PASSWORD: password123
-      POSTGRES_DB: fit_recipes
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    # Il container è "healthy" solo quando PostgreSQL accetta davvero connessioni
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d fit_recipes"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-      start_period: 5s
-
-  # API Flask
   api:
     build: .
-    container_name: fit-api
     ports:
-      - "5000:5000"
+    - "5000:5000"
     environment:
-      - DATABASE_URL=postgresql+psycopg2://admin:password123@db:5432/fit_recipes
-      - FLASK_DEBUG=true
-    depends_on:
-      db:
-        condition: service_healthy
+      - SQLITE_DB_PATH=/app/data/fitrecipe.db
     volumes:
-      - .:/app
-
-# Definizione del "volume denominato" per la persistenza dei dati 
-volumes:
-  postgres_data:
+      - ./data:/app/data
+      - ./static/uploads/foods:/app/static/uploads/foods
+    restart: unless-stopped

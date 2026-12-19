@@ -1,46 +1,64 @@
+"""Punto di ingresso dell'applicazione FitRecipe.
+
+Configura Flask, il database SQLite, la cartella per le immagini caricate
+e registra i blueprint delle API. L'app viene creata tramite la factory
+``create_app`` così può essere importata anche dai test e dagli script.
+"""
+
 import os
-import time
-from flask import Flask
-from sqlalchemy.exc import OperationalError
-from database import db
 
-# Importo le rotte dei blueprint
-from TabsRoute import api_schede
-from IngredientsRoute import api_ingredienti
+from flask import Flask, jsonify, render_template
 
-# Importo la funzione per popolare il database
-from db_Population import inizializza_dati_base
+from models import db
+from routes.ingredients_route import ingredients_bp
+from routes.tabs_route import tabs_bp
 
-# Inizializzo l'app Flask
-app = Flask(__name__)
 
-# Configurazione del database PostgreSQL
-app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
-    'DATABASE_URL', 
-    'postgresql+psycopg2://admin:password123@db:5432/fit_recipes'
-)
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+def create_app():
+    """Crea e configura l'istanza Flask di FitRecipe.
 
-# Collego l'app Flask all'istanza di SQLAlchemy
-db.init_app(app)
+    Returns:
+        Flask: applicazione pronta per essere avviata o testata.
+    """
+    app = Flask(__name__)
 
-# Registro le rotte dei Blueprint
-app.register_blueprint(api_schede)
-app.register_blueprint(api_ingredienti)
+    base_dir = os.path.abspath(os.path.dirname(__file__))
 
-# Al primo avvio popola i dati di base.
-# Se PostgreSQL non è ancora pronto, riprova invece di far crashare l'app.
-with app.app_context():
-    for tentativo in range(10):
-        try:
-            inizializza_dati_base()
-            break
-        except OperationalError:
-            db.session.rollback()
-            if tentativo == 9:
-                raise  # dopo 10 tentativi l'errore è reale: fermati
-            print("Database non ancora pronto, riprovo tra 2 secondi...")
-            time.sleep(2)
+   # Configurazione SQLite in cartella dedicata (adatta per i volumi Docker)
+    data_dir = os.path.join(base_dir, "data")
+    default_db_path = os.path.join(data_dir, "fitrecipe.db")
+    db_path = os.path.abspath(os.environ.get("SQLITE_DB_PATH", default_db_path))
+    os.makedirs(os.path.dirname(db_path), exist_ok=True)
+    app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{db_path}"
     
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
+    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    # Le immagini degli alimenti vengono servite da Flask tramite /static.
+    app.config["UPLOAD_FOLDER"] = os.path.join(base_dir, "static", "uploads", "foods")
+    app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # Limite upload: 5 MB
+
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+
+    db.init_app(app)
+    app.register_blueprint(ingredients_bp)
+    app.register_blueprint(tabs_bp)
+
+    @app.errorhandler(413)
+    def file_too_large(_error):
+        """Restituisce un errore JSON quando un file supera il limite di 5 MB."""
+        return jsonify({"error": "File troppo grande (massimo 5 MB)"}), 413
+
+    @app.route("/")
+    def index():
+        """Renderizza la dashboard principale del frontend."""
+        return render_template("index.html")
+
+    # Crea le tabelle mancanti al primo avvio (SQLite non ha migrazioni automatiche).
+    with app.app_context():
+        db.create_all()
+
+    return app
+
+
+if __name__ == "__main__":
+    app = create_app()
+    app.run(debug=True, port=5000)

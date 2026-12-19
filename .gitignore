@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+static/uploads/foods/*
+data/*
+!static/uploads/foods/.gitkeep
+!data/.gitkeep
