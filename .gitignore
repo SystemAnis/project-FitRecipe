@@ -12,3 +12,6 @@ static/uploads/foods/*
 data/*
 !static/uploads/foods/.gitkeep
 !data/.gitkeep
+
+# Mockup e immagini di documentazione: restano in locale ma non vengono versionati.
+docs/ideeSitoWeb_immagini/
